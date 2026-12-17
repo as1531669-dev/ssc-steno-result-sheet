@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC Steno Skill Test Evaluator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .app-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      margin-bottom: 22px;
+    }
+
+    .setup-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setup-header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #0f172a;
+    }
+
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .meta-inputs input {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .text-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .text-grid { grid-template-columns: 1fr; }
+    }
+
+    .pane label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .pane input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+      padding: 6px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pane textarea {
+      width: 100%;
+      height: 170px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--blue-dark); }
+
+    #resultSheet { display: none; }
+
+    .sheet-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sheet-banner .exam-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .sheet-banner .exam-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sheet-grid { grid-template-columns: 1fr; }
+    }
+
+    .main-report {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .sheet-heading {
+      text-align: center;
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .dictation-label {
+      text-align: center;
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .rings-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-bottom: 24px;
+    }
+
+    .ring-item { text-align: center; }
+
+    .ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 8px;
+      font-weight: 700;
+      font-size: 15px;
+      background: conic-gradient(var(--ring-color, var(--green)) var(--pct, 95%), #e2e8f0 0);
+      position: relative;
+    }
+
+    .ring::before {
+      content: "";
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+    }
+
+    .ring span { position: relative; z-index: 1; }
+
+    .ring-caption {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      background: #fafcff;
+    }
+
+    .mini-card .val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mini-card .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .breakdown-box {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-bottom: 24px;
+    }
+
+    .breakdown-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #334155;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 36px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .passage-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      line-height: 2.1;
+      font-size: 16px;
+      background: #ffffff;
+    }
+
+    .tok {
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-block;
+      margin-right: 2px;
+    }
+
+    .tok.ok { color: #1e293b; }
+    .tok.err-red {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .tok.err-miss {
+      background: #fee2e2;
+      color: #dc2626;
+      font-weight: 700;
+      border-bottom: 2px dashed #dc2626;
+    }
+    .tok.err-add {
+      background: #fef2f2;
+      color: #991b1b;
+      text-decoration: line-through;
+    }
+    .tok.err-half {
+      background: #ffedd5;
+      color: #c2410c;
+      font-weight: 600;
+    }
+    .tok.dimmed { opacity: 0.25; }
+
+    .inspector-card {
+      margin-top: 14px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .insp-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .side-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .info-row span:first-child { color: var(--muted); }
+    .info-row span:last-child { font-weight: 600; text-align: right; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    @media print {
+      .setup-card, .action-bar, .filter-pills { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .main-report, .side-card, .sheet-banner { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="setup-card">
+      <div class="setup-header">
+        <h1>SSC Steno Skill Test Result & Error Analyzer</h1>
+        <span style="font-size:12px; color:#64748b;">Paste text or upload PDFs after completing transcription</span>
+      </div>
+
+      <div class="meta-inputs">
+        <input type="text" id="metaDictation" placeholder="Dictation Title (e.g. KC 840 - Vol 1 - Dictation 2)" />
+        <input type="number" id="metaMinutes" placeholder="Time Taken (mins, e.g. 10)" min="1" step="0.5" />
+        <input type="text" id="metaName" placeholder="Candidate Name (optional)" />
+        <input type="text" id="metaRoll" placeholder="Roll No / Shift (optional)" />
+      </div>
+
+      <div class="text-grid">
+        <div class="pane">
+          <label>Original Passage (Master)</label>
+          <input type="file" accept=".pdf,.txt" onchange="loadFileInto(this, 'origInput')" />
+          <textarea id="origInput" placeholder="Paste original passage here or upload PDF..."></textarea>
+        </div>
+        <div class="pane">
+          <label>Your Typed Transcription</label>
+          <input type="file" accept=".pdf,.txt" onchange="loadFileInto(this, 'typedInput')" />
+          <textarea id="typedInput" placeholder="Paste your typed text here or upload PDF..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="runEvaluation()">Generate Result Sheet & Highlight Mistakes</button>
+    </div>
+
+    <div id="resultSheet">
+      <div class="sheet-banner">
+        <div>
+          <div class="exam-title">Staff Selection Commission</div>
+          <div class="exam-sub">SSC Stenographer Skill Test Evaluation Report</div>
+        </div>
+        <div class="exam-sub" id="bannerMeta"></div>
+      </div>
+
+      <div class="sheet-grid">
+        <div class="main-report">
+          <h2 class="sheet-heading">Result Sheet</h2>
+          <div class="dictation-label" id="sheetDictationTitle">Dictation Evaluation</div>
+
+          <div class="rings-row">
+            <div class="ring-item">
+              <div class="ring" id="ringAcc" style="--pct: 95%; --ring-color: #16a34a;"><span id="valAcc">0%</span></div>
+              <div class="ring-caption">Accuracy</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring" id="ringWpm" style="--pct: 75%; --ring-color: #2563eb;"><span id="valWpm">0</span></div>
+              <div class="ring-caption">Typing Speed (WPM)</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring" id="ringErrRate" style="--pct: 10%; --ring-color: #ef4444;"><span id="valErrRate">0%</span></div>
+              <div class="ring-caption">Mistake Rate</div>
+            </div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-card"><div class="val" id="mOrigWords">0</div><div class="lbl">Original Words</div></div>
+            <div class="mini-card"><div class="val" id="mTypedWords">0</div><div class="lbl">Typed Words</div></div>
+            <div class="mini-card"><div class="val" style="color:var(--red)" id="mFull">0</div><div class="lbl">Full Mistakes</div></div>
+            <div class="mini-card"><div class="val" style="color:var(--amber)" id="mHalf">0</div><div class="lbl">Half Mistakes</div></div>
+            <div class="mini-card"><div class="val" style="color:var(--purple)" id="mPunct">0</div><div class="lbl">Punctuation</div></div>
+            <div class="mini-card"><div class="val" style="color:var(--blue)" id="mRepl">0</div><div class="lbl">Replacements</div></div>
+            <div class="mini-card"><div class="val" id="mKeys">0</div><div class="lbl">Keystrokes</div></div>
+            <div class="mini-card"><div class="val" id="mDate">-</div><div class="lbl">Test Date</div></div>
+          </div>
+
+          <div class="breakdown-box">
+            <div class="breakdown-title" id="breakdownHeader">Mistake Breakdown (0 total)</div>
+            <div id="breakdownBars"></div>
+          </div>
+
+          <div class="filter-pills" id="filterPills">
+            <button class="pill active" data-filter="ALL" onclick="setFilter('ALL', this)">All Words</button>
+            <button class="pill" data-filter="ADDITION" onclick="setFilter('ADDITION', this)">Additions</button>
+            <button class="pill" data-filter="OMISSION" onclick="setFilter('OMISSION', this)">Omissions</button>
+            <button class="pill" data-filter="SPELLING" onclick="setFilter('SPELLING', this)">Spelling</button>
+            <button class="pill" data-filter="CAPITALISATION" onclick="setFilter('CAPITALISATION', this)">Capitalisation</button>
+            <button class="pill" data-filter="PUNCTUATION" onclick="setFilter('PUNCTUATION', this)">Punctuation</button>
+            <button class="pill" data-filter="REPLACEMENT" onclick="setFilter('REPLACEMENT', this)">Replacements</button>
+          </div>
+
+          <div class="passage-box" id="passageOutput"></div>
+
+          <div class="inspector-card" id="inspectorCard">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#b91c1c;" id="inspTitle">Mistake Details</strong>
+              <button class="btn-secondary" style="padding:3px 9px; font-size:11px;" onclick="closeInspector()">Close</button>
+            </div>
+            <div class="inspector-grid">
+              <div class="insp-box">
+                <div style="font-size:11px; color:#dc2626; font-weight:700;">YOU TYPED</div>
+                <div id="inspTyped" style="margin-top:4px; font-weight:600;">-</div>
+              </div>
+              <div class="insp-box">
+                <div style="font-size:11px; color:#16a34a; font-weight:700;">ORIGINAL</div>
+                <div id="inspOrig" style="margin-top:4px; font-weight:600;">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn-secondary" onclick="runEvaluation()">Re-evaluate</button>
+            <button class="btn-green" onclick="window.print()">Download Result PDF / Print</button>
+          </div>
+        </div>
+
+        <aside class="side-card">
+          <div class="avatar-circle" id="avatarInitials">ST</div>
+          <div class="info-row"><span>Name</span><span id="cardName">Candidate</span></div>
+          <div class="info-row"><span>Roll No</span><span id="cardRoll">-</span></div>
+          <div class="info-row"><span>Language</span><span>English</span></div>
+          <div class="info-row"><span>Mode</span><span>Skill Test Analysis</span></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+
+    let currentTokens = [];
+    let activeFilter = "ALL";
+
+    async function loadFileInto(input, targetId) {
+      const file = input.files[0];
+      if (!file) return;
+      const el = document.getElementById(targetId);
+
+      if (file.name.toLowerCase().endsWith(".txt")) {
+        el.value = await file.text();
+        return;
+      }
+
+      el.value = "Extracting text from PDF...";
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let out = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          out += content.items.map((item) => item.str).join(" ") + " ";
+        }
+        el.value = out.replace(/\s+/g, " ").trim();
+      } catch (e) {
+        alert("Could not read PDF text. Paste text directly instead.");
+        el.value = "";
+      }
+    }
+
+    function stripPunct(w) {
+      return w.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, "");
+    }
+
+    function classifyMismatch(origWord, typedWord) {
+      const oCore = stripPunct(origWord);
+      const tCore = stripPunct(typedWord);
+
+      if (oCore.toLowerCase() === tCore.toLowerCase()) {
+        if (oCore !== tCore) {
+          return { category: "CAPITALISATION", isHalf: true, isPunct: false };
+        }
+        return { category: "PUNCTUATION", isHalf: true, isPunct: true };
+      }
+
+      const a = oCore.toLowerCase();
+      const b = tCore.toLowerCase();
+      if (a && b && Math.abs(a.length - b.length) <= 2 && a[0] === b[0]) {
+        return { category: "SPELLING", isHalf: false, isPunct: false };
+      }
+
+      return { category: "REPLACEMENT", isHalf: false, isPunct: false };
+    }
+
+    function runEvaluation() {
+      const origRaw = document.getElementById("origInput").value.trim();
+      const typedRaw = document.getElementById("typedInput").value.trim();
+      if (!origRaw || !typedRaw) {
+        alert("Please provide both Original Passage and Typed Transcription.");
+        return;
+      }
+
+      const origWords = origRaw.split(/\s+/);
+      const typedWords = typedRaw.split(/\s+/);
+      const n = origWords.length;
+      const m = typedWords.length;
+
+      const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+      for (let i = 0; i <= n; i++) dp[i][0] = i;
+      for (let j = 0; j <= m; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= n; i++) {
+        for (let j = 1; j <= m; j++) {
+          const sameLoose =
+            stripPunct(origWords[i - 1]).toLowerCase() ===
+            stripPunct(typedWords[j - 1]).toLowerCase();
+          const cost = origWords[i - 1] === typedWords[j - 1] ? 0 : sameLoose ? 0.5 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j - 1] + cost,
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1
+          );
+        }
+      }
+
+      let i = n, j = m;
+      const ops = [];
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && origWords[i - 1] === typedWords[j - 1]) {
+          ops.push({ category: "OK", orig: origWords[i - 1], typed: typedWords[j - 1] });
+          i--; j--;
+        } else if (
+          i > 0 && j > 0 &&
+          stripPunct(origWords[i - 1]).toLowerCase() === stripPunct(typedWords[j - 1]).toLowerCase()
+        ) {
+          const info = classifyMismatch(origWords[i - 1], typedWords[j - 1]);
+          ops.push({
+            category: info.category,
+            isHalf: info.isHalf,
+            isPunct: info.isPunct,
+            orig: origWords[i - 1],
+            typed: typedWords[j - 1]
+          });
+          i--; j--;
+        } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+          const info = classifyMismatch(origWords[i - 1], typedWords[j - 1]);
+          ops.push({
+            category: info.category,
+            isHalf: info.isHalf,
+            isPunct: info.isPunct,
+            orig: origWords[i - 1],
+            typed: typedWords[j - 1]
+          });
+          i--; j--;
+        } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+          ops.push({ category: "OMISSION", orig: origWords[i - 1], typed: "" });
+          i--;
+        } else {
+          ops.push({ category: "ADDITION", orig: "", typed: typedWords[j - 1] });
+          j--;
+        }
+      }
+
+      ops.reverse();
+      currentTokens = ops;
+
+      const counts = {
+        ADDITION: 0,
+        OMISSION: 0,
+        SPELLING: 0,
+        CAPITALISATION: 0,
+        PUNCTUATION: 0,
+        REPLACEMENT: 0
+      };
+
+      let fullMistakes = 0;
+      let halfMistakes = 0;
+      let punctMistakes = 0;
+      let replMistakes = 0;
+
+      ops.forEach((op) => {
+        if (op.category === "OK") return;
+        counts[op.category]++;
+        if (op.category === "ADDITION" || op.category === "OMISSION" || op.category === "SPELLING") {
+          fullMistakes++;
+        } else if (op.category === "REPLACEMENT") {
+          fullMistakes++;
+          replMistakes++;
+        } else if (op.category === "CAPITALISATION") {
+          halfMistakes++;
+        } else if (op.category === "PUNCTUATION") {
+          halfMistakes++;
+          punctMistakes++;
+        }
+      });
+
+      const totalErrorsCount = Object.values(counts).reduce((a, b) => a + b, 0);
+      const weightedErrors = fullMistakes + halfMistakes * 0.5;
+      const accuracy = Math.max(0, ((n - weightedErrors) / Math.max(1, n)) * 100);
+      const mistakeRate = Math.min(100, (weightedErrors / Math.max(1, n)) * 100);
+      const mins = parseFloat(document.getElementById("metaMinutes").value) || 10;
+      const wpm = (m / mins).toFixed(1);
+
+      document.getElementById("valAcc").textContent = accuracy.toFixed(1) + "%";
+      document.getElementById("ringAcc").style.setProperty("--pct", accuracy + "%");
+
+      document.getElementById("valWpm").textContent = wpm;
+      document.getElementById("ringWpm").style.setProperty("--pct", Math.min(100, (wpm / 100) * 100) + "%");
+
+      document.getElementById("valErrRate").textContent = mistakeRate.toFixed(1) + "%";
+      document.getElementById("ringErrRate").style.setProperty("--pct", mistakeRate + "%");
+
+      document.getElementById("mOrigWords").textContent = n;
+      document.getElementById("mTypedWords").textContent = m;
+      document.getElementById("mFull").textContent = fullMistakes;
+      document.getElementById("mHalf").textContent = halfMistakes;
+      document.getElementById("mPunct").textContent = punctMistakes;
+      document.getElementById("mRepl").textContent = replMistakes;
+      document.getElementById("mKeys").textContent = typedRaw.length.toLocaleString();
+      document.getElementById("mDate").textContent = new Date().toLocaleDateString("en-IN");
+
+      document.getElementById("breakdownHeader").textContent =
+        `Mistake Breakdown (${totalErrorsCount} total)`;
+
+      const barDefs = [
+        { key: "ADDITION", label: "Additions", color: "#ef4444" },
+        { key: "OMISSION", label: "Omissions", color: "#22c55e" },
+        { key: "SPELLING", label: "Spelling", color: "#f59e0b" },
+        { key: "CAPITALISATION", label: "Capitalisation", color: "#2563eb" },
+        { key: "PUNCTUATION", label: "Punctuation", color: "#8b5cf6" },
+        { key: "REPLACEMENT", label: "Replacements", color: "#f97316" }
+      ];
+
+      const maxBar = Math.max(1, ...barDefs.map((b) => counts[b.key]));
+      document.getElementById("breakdownBars").innerHTML = barDefs
+        .map((b) => {
+          const c = counts[b.key];
+          const pct = (c / maxBar) * 100;
+          return `
+            <div class="bar-row">
+              <span>${b.label}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%; background:${b.color};"></div>
+              </div>
+              <strong style="text-align:right;">${c}</strong>
+            </div>
+          `;
+        })
+        .join("");
+
+      const dictTitle =
+        document.getElementById("metaDictation").value.trim() || "Custom Passage Evaluation";
+      const cname = document.getElementById("metaName").value.trim() || "Candidate";
+      const croll = document.getElementById("metaRoll").value.trim() || "-";
+
+      document.getElementById("sheetDictationTitle").textContent = dictTitle;
+      document.getElementById("bannerMeta").textContent = `${dictTitle} • ${new Date().toLocaleString("en-IN")}`;
+      document.getElementById("cardName").textContent = cname;
+      document.getElementById("cardRoll").textContent = croll;
+      document.getElementById("avatarInitials").textContent = cname.slice(0, 2).toUpperCase();
+
+      renderPassage();
+      closeInspector();
+      document.getElementById("resultSheet").style.display = "block";
+      document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function setFilter(filterKey, btnEl) {
+      activeFilter = filterKey;
+      document.querySelectorAll("#filterPills .pill").forEach((p) => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPassage();
+    }
+
+    function renderPassage() {
+      const box = document.getElementById("passageOutput");
+      box.innerHTML = currentTokens
+        .map((tok, idx) => {
+          if (tok.category === "OK") {
+            const dim = activeFilter !== "ALL" ? "dimmed" : "";
+            return `<span class="tok ok ${dim}">${escapeHtml(tok.typed)}</span>`;
+          }
+
+          let cls = "err-red";
+          let label = tok.typed || tok.orig;
+          if (tok.category === "OMISSION") {
+            cls = "err-miss";
+            label = tok.orig;
+          } else if (tok.category === "ADDITION") {
+            cls = "err-add";
+            label = tok.typed;
+          } else if (tok.category === "CAPITALISATION" || tok.category === "PUNCTUATION") {
+            cls = "err-half";
+            label = tok.typed;
+          }
+
+          const dim = activeFilter !== "ALL" && activeFilter !== tok.category ? "dimmed" : "";
+          return `<span class="tok ${cls} ${dim}" onclick="inspectMistake(${idx})" title="${tok.category}">${escapeHtml(label)}</span>`;
+        })
+        .join(" ");
+    }
+
+    function inspectMistake(idx) {
+      const tok = currentTokens[idx];
+      if (!tok || tok.category === "OK") return;
+      document.getElementById("inspTitle").textContent = `${tok.category} Mistake`;
+      document.getElementById("inspTyped").textContent = tok.typed || "(Nothing typed / Omitted)";
+      document.getElementById("inspOrig").textContent = tok.orig || "(Extra word not in original)";
+      document.getElementById("inspectorCard").style.display = "block";
+    }
+
+    function closeInspector() {
+      document.getElementById("inspectorCard").style.display = "none";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
