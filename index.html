@@ -580,6 +580,22 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
 
+    window.addEventListener("DOMContentLoaded", () => {
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#typed=")) {
+        try {
+          const decodedText = decodeURIComponent(hash.slice(7));
+          const typedBox = document.getElementById("typedInput");
+          if (typedBox && decodedText) {
+            typedBox.value = decodedText;
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+        } catch (e) {
+          console.error("Failed to read typed text from URL:", e);
+        }
+      }
+    });
+
     let currentTokens = [];
     let activeFilter = "ALL";
 
